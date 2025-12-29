@@ -1,0 +1,74 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.block_crops (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  block_id uuid,
+  variety_id uuid,
+  number_of_plants integer,
+  dos date,
+  dot date,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT block_crops_pkey PRIMARY KEY (id),
+  CONSTRAINT block_crops_block_id_fkey FOREIGN KEY (block_id) REFERENCES public.blocks(id),
+  CONSTRAINT block_crops_variety_id_fkey FOREIGN KEY (variety_id) REFERENCES public.varieties(id)
+);
+CREATE TABLE public.blocks (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  area_acres numeric,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT blocks_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.crops (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT crops_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.inputs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  category USER-DEFINED NOT NULL,
+  unit text DEFAULT 'KG'::text,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT inputs_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.profiles (
+  id uuid NOT NULL,
+  role USER-DEFINED DEFAULT 'User'::user_role,
+  name text,
+  CONSTRAINT profiles_pkey PRIMARY KEY (id),
+  CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
+CREATE TABLE public.schedules (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  block_crop_id uuid,
+  input_id uuid,
+  scheduled_date date NOT NULL,
+  dosage numeric,
+  created_by uuid,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT schedules_pkey PRIMARY KEY (id),
+  CONSTRAINT schedules_block_crop_id_fkey FOREIGN KEY (block_crop_id) REFERENCES public.block_crops(id),
+  CONSTRAINT schedules_input_id_fkey FOREIGN KEY (input_id) REFERENCES public.inputs(id)
+);
+CREATE TABLE public.tasks (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  schedule_id uuid,
+  assigned_date date NOT NULL,
+  status USER-DEFINED DEFAULT 'Pending'::task_status,
+  completed_at timestamp without time zone,
+  completed_by uuid,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT tasks_pkey PRIMARY KEY (id),
+  CONSTRAINT tasks_schedule_id_fkey FOREIGN KEY (schedule_id) REFERENCES public.schedules(id)
+);
+CREATE TABLE public.varieties (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  crop_id uuid,
+  name text NOT NULL,
+  created_at timestamp without time zone DEFAULT now(),
+  CONSTRAINT varieties_pkey PRIMARY KEY (id),
+  CONSTRAINT varieties_crop_id_fkey FOREIGN KEY (crop_id) REFERENCES public.crops(id)
+);
